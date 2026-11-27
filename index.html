@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Palette Lab · Kizamia</title>
+<style>
+:root{
+  --bg:#f4ebd9;--text:#3e2723;--accent:#ff1744;--panel:rgba(244,235,217,.95);
+  --input:rgba(255,255,255,.6);--border:#3e2723;--blur:none;--glass-border:2px solid transparent;
+  --shadow:rgba(0,0,0,.1);--muted:rgba(62,39,35,.55);
+}
+[data-theme="dark"]{
+  --bg:#1a1209;--text:#e6d5c3;--accent:#ffeb3b;--panel:rgba(38,26,18,.92);
+  --input:rgba(0,0,0,.4);--border:#4a3527;--shadow:rgba(0,0,0,.5);
+  --muted:rgba(230,213,195,.5);
+}
+[data-theme="glass"]{
+  --bg:#e2e8f0;--text:#2d3748;--accent:#4299e1;--panel:rgba(255,255,255,.15);
+  --input:rgba(255,255,255,.25);--border:rgba(255,255,255,.85);--blur:blur(22px);
+  --glass-border:1.5px solid rgba(255,255,255,.8);--shadow:rgba(0,0,0,.08);
+  --muted:rgba(45,55,72,.55);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+body{background:var(--bg);color:var(--text);min-height:100vh;padding:20px;transition:background .3s,color .3s}
+body[data-theme="glass"]{background:radial-gradient(circle at 20% 30%,#fff 0%,transparent 40%),radial-gradient(circle at 80% 70%,#b8d4e3 0%,transparent 50%),linear-gradient(135deg,#e2e8f0,#cbd5e1);background-size:150% 150%;animation:gBG 20s ease-in-out infinite alternate}
+@keyframes gBG{0%{background-position:0 0}100%{background-position:100% 100%}}
+.wrap{max-width:1200px;margin:0 auto}
+
+.hdr{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.logo{font-size:1.5rem;font-weight:900;letter-spacing:-.5px;display:flex;align-items:center;gap:10px}
+.hdr-actions{display:flex;gap:10px}
+.icon-btn{background:var(--panel);color:var(--text);border:var(--glass-border);border-radius:50%;width:44px;height:44px;cursor:pointer;backdrop-filter:var(--blur);box-shadow:0 4px 15px var(--shadow);font-size:1.1rem;transition:all .2s}
+.icon-btn:hover{border-color:var(--accent);transform:translateY(-2px)}
+
+.panel{background:var(--panel);border:var(--glass-border);border-radius:20px;padding:24px;backdrop-filter:var(--blur);box-shadow:0 8px 30px var(--shadow);margin-bottom:20px}
+.panel-title{font-size:.8rem;font-weight:800;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+
+/* Color input */
+.color-input-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.color-picker{width:60px;height:60px;border:none;border-radius:12px;cursor:pointer;background:none;padding:0}
+.color-picker::-webkit-color-swatch-wrapper{padding:0}
+.color-picker::-webkit-color-swatch{border:2px solid var(--border);border-radius:12px}
+.hex-input{background:var(--input);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-family:ui-monospace,monospace;font-size:1rem;width:140px;outline:none;text-transform:uppercase}
+.hex-input:focus{border-color:var(--accent)}
+
+/* Harmony buttons */
+.harmony-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
+.harmony-btn{background:var(--input);border:1.5px solid var(--border);color:var(--text);padding:8px 16px;border-radius:10px;font-size:.82rem;font-weight:700;cursor:pointer;transition:all .2s}
+.harmony-btn:hover{border-color:var(--accent)}
+.harmony-btn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Palette grid */
+.palette-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:16px}
+.color-card{border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .2s;box-shadow:0 4px 15px var(--shadow);position:relative}
+.color-card:hover{transform:translateY(-4px)}
+.color-swatch{height:110px;position:relative}
+.color-info{padding:10px;background:var(--panel);border-top:1px solid var(--border)}
+.color-hex{font-family:ui-monospace,monospace;font-size:.9rem;font-weight:700}
+.color-rgb{font-size:.7rem;color:var(--muted);margin-top:2px}
+.copy-hint{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.7);color:#fff;padding:4px 10px;border-radius:6px;font-size:.75rem;opacity:0;transition:opacity .2s;pointer-events:none}
+.color-card:hover .copy-hint{opacity:1}
+
+/* Contrast checker */
+.contrast-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:700px){.contrast-grid{grid-template-columns:1fr}}
+.contrast-preview{border-radius:12px;padding:24px;margin-bottom:12px;min-height:120px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.contrast-preview h3{font-size:1.3rem;font-weight:800}
+.contrast-preview p{font-size:.95rem;opacity:.85}
+.contrast-preview .small{font-size:.75rem;opacity:.7}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{padding:4px 10px;border-radius:6px;font-size:.72rem;font-weight:800;text-transform:uppercase}
+.badge.pass{background:rgba(16,185,129,.2);color:#10b981}
+.badge.fail{background:rgba(239,68,68,.2);color:#ef4444}
+.ratio-display{font-size:2rem;font-weight:900;margin-bottom:8px}
+
+/* Preview themes */
+.preview-box{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.preview-card{background:var(--input);border:1px solid var(--border);border-radius:12px;padding:16px}
+.preview-card h4{margin-bottom:8px}
+.preview-card p{font-size:.85rem;color:var(--muted);margin-bottom:10px}
+.preview-btn{background:var(--accent);color:#fff;border:none;padding:8px 16px;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer}
+
+/* Export */
+.export-area{background:var(--input);border:1.5px solid var(--border);border-radius:12px;padding:14px;font-family:ui-monospace,monospace;font-size:.85rem;color:var(--text);min-height:140px;resize:vertical;width:100%;outline:none}
+.export-area:focus{border-color:var(--accent)}
+.export-actions{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.btn{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:10px;font-weight:700;cursor:pointer;font-size:.88rem;transition:all .2s}
+.btn:hover{opacity:.9;transform:translateY(-1px)}
+.btn.secondary{background:var(--input);color:var(--text);border:1.5px solid var(--border)}
+
+/* Saved palettes */
+.saved-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.saved-item{background:var(--input);border:1px solid var(--border);border-radius:12px;padding:12px;cursor:pointer;transition:all .2s}
+.saved-item:hover{border-color:var(--accent);transform:translateY(-2px)}
+.saved-colors{display:flex;height:30px;border-radius:8px;overflow:hidden;margin-bottom:8px}
+.saved-colors div{flex:1}
+.saved-name{font-size:.82rem;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.saved-del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem}
+.saved-del:hover{color:var(--accent)}
+
+.toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--accent);color:#fff;padding:12px 24px;border-radius:12px;font-weight:700;opacity:0;transition:all .3s;z-index:999;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+.foot{text-align:center;font-size:.8rem;color:var(--muted);margin-top:30px}
+.foot a{color:var(--text);text-decoration:none;font-weight:700}
+.foot a:hover{color:var(--accent)}
+</style>
+</head>
+<body data-theme="light">
+<div class="wrap">
+
+  <div class="hdr">
+    <div class="logo">🎨 Palette Lab</div>
+    <div class="hdr-actions">
+      <button class="icon-btn" id="themeBtn" title="Тема">☀️</button>
+    </div>
+  </div>
+
+  <!-- ГЕНЕРАТОР -->
+  <div class="panel">
+    <div class="panel-title">🎨 Генератор палитры</div>
+    <div class="color-input-row">
+      <input type="color" class="color-picker" id="baseColor" value="#ff1744">
+      <input type="text" class="hex-input" id="hexInput" value="#FF1744" maxlength="7">
+      <span style="color:var(--muted);font-size:.85rem">← введи HEX или выбери цвет</span>
+    </div>
+    <div class="harmony-row" id="harmonyRow">
+      <button class="harmony-btn on" data-h="monochromatic">Монохром</button>
+      <button class="harmony-btn" data-h="analogous">Аналог</button>
+      <button class="harmony-btn" data-h="complementary">Комплемент</button>
+      <button class="harmony-btn" data-h="triadic">Триада</button>
+      <button class="harmony-btn" data-h="tetradic">Тетрада</button>
+      <button class="harmony-btn" data-h="split">Сплит</button>
+      <button class="harmony-btn" data-h="random">🎲 Случайно</button>
+    </div>
+    <div class="palette-grid" id="paletteGrid"></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" id="saveBtn">💾 Сохранить палитру</button>
+      <input type="text" id="paletteName" placeholder="Название палитры" style="background:var(--input);border:1.5px solid var(--border);border-radius:10px;padding:10px 14px;color:var(--text);font-size:.88rem;outline:none;flex:1;min-width:200px">
+    </div>
+  </div>
+
+  <!-- КОНТРАСТ -->
+  <div class="panel">
+    <div class="panel-title">👁️ Проверка контраста (WCAG 2.1)</div>
+    <div class="contrast-grid">
+      <div>
+        <div class="color-input-row">
+          <label style="font-size:.82rem;color:var(--muted);font-weight:700">Текст:</label>
+          <input type="color" class="color-picker" id="fgColor" value="#ffffff" style="width:50px;height:50px">
+          <input type="text" class="hex-input" id="fgHex" value="#FFFFFF" maxlength="7" style="width:120px">
+        </div>
+        <div class="color-input-row">
+          <label style="font-size:.82rem;color:var(--muted);font-weight:700">Фон:</label>
+          <input type="color" class="color-picker" id="bgColor" value="#ff1744" style="width:50px;height:50px">
+          <input type="text" class="hex-input" id="bgHex" value="#FF1744" maxlength="7" style="width:120px">
+        </div>
+      </div>
+      <div>
+        <div class="ratio-display" id="ratioDisplay">—</div>
+        <div class="badges" id="contrastBadges"></div>
+      </div>
+    </div>
+    <div class="contrast-preview" id="contrastPreview" style="margin-top:16px">
+      <h3>Заголовок примера</h3>
+      <p>Обычный текст для проверки читаемости на выбранном фоне.</p>
+      <p class="small">Мелкий текст (12px) — самый строгий тест.</p>
+    </div>
+  </div>
+
+  <!-- ПРЕВЬЮ ТЕМ -->
+  <div class="panel">
+    <div class="panel-title">🖼️ Превью на UI-элементах</div>
+    <div class="preview-box" id="previewBox">
+      <div class="preview-card">
+        <h4>Карточка</h4>
+        <p>Так выглядит карточка с твоим акцентным цветом.</p>
+        <button class="preview-btn">Кнопка</button>
+      </div>
+      <div class="preview-card">
+        <h4>Заголовок</h4>
+        <p>Текст с акцентным цветом в заголовке.</p>
+        <div style="color:var(--accent);font-weight:800;margin-top:8px">Акцентный текст</div>
+      </div>
+      <div class="preview-card">
+        <h4>Статус</h4>
+        <div style="display:flex;gap:6px;margin-top:8px">
+          <span style="background:#10b981;color:#fff;padding:4px 10px;border-radius:6px;font-size:.75rem;font-weight:700">OK</span>
+          <span style="background:#f59e0b;color:#fff;padding:4px 10px;border-radius:6px;font-size:.75rem;font-weight:700">WARN</span>
+          <span style="background:#ef4444;color:#fff;padding:4px 10px;border-radius:6px;font-size:.75rem;font-weight:700">ERR</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ЭКСПОРТ -->
+  <div class="panel">
+    <div class="panel-title">📦 Экспорт в CSS</div>
+    <textarea class="export-area" id="exportArea" readonly></textarea>
+    <div class="export-actions">
+      <button class="btn" id="copyCssBtn">📋 Скопировать CSS</button>
+      <button class="btn secondary" id="applyThemeBtn">🎭 Применить как тему</button>
+    </div>
+  </div>
+
+  <!-- СОХРАНЁННЫЕ -->
+  <div class="panel">
+    <div class="panel-title">📚 Мои палитры</div>
+    <div class="saved-list" id="savedList"></div>
+  </div>
+
+  <div class="foot">
+    проект был написан <a href="https://github.com/zloba010" target="_blank" rel="noopener">kizamia</a>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== ТЕМЫ ===== */
+const TH=['light','dark','glass'],TI=['☀️','🌙','💎'];
+let ti=Math.max(0,TH.indexOf(localStorage.getItem('paletteLabTheme')||'light'));
+function applyTheme(){document.body.dataset.theme=TH[ti];document.getElementById('themeBtn').textContent=TI[ti];localStorage.setItem('paletteLabTheme',TH[ti]);}
+document.getElementById('themeBtn').onclick=()=>{ti=(ti+1)%3;applyTheme();};
+applyTheme();
+
+/* ===== УТИЛИТЫ ЦВЕТА ===== */
+function hexToRgb(hex){
+  hex=hex.replace('#','');
+  if(hex.length===3) hex=hex.split('').map(c=>c+c).join('');
+  const n=parseInt(hex,16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+function rgbToHex(r,g,b){return '#'+[r,g,b].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();}
+function rgbToHsl(r,g,b){
+  r/=255;g/=255;b/=255;
+  const max=Math.max(r,g,b),min=Math.min(r,g,b);
+  let h,s,l=(max+min)/2;
+  if(max===min){h=s=0;}
+  else{
+    const d=max-min;s=l>.5?d/(2-max-min):d/(max+min);
+    switch(max){case r:h=(g-b)/d+(g<b?6:0);break;case g:h=(b-r)/d+2;break;case b:h=(r-g)/d+4;break;}
+    h/=6;
+  }
+  return [h*360,s*100,l*100];
+}
+function hslToRgb(h,s,l){
+  h/=360;s/=100;l/=100;
+  let r,g,b;
+  if(s===0){r=g=b=l;}
+  else{
+    const hue2rgb=(p,q,t)=>{if(t<0)t+=1;if(t>1)t-=1;if(t<1/6)return p+(q-p)*6*t;if(t<1/2)return q;if(t<2/3)return p+(q-p)*(2/3-t)*6;return p;};
+    const q=l<.5?l*(1+s):l+s-l*s,p=2*l-q;
+    r=hue2rgb(p,q,h+1/3);g=hue2rgb(p,q,h);b=hue2rgb(p,q,h-1/3);
+  }
+  return [Math.round(r*255),Math.round(g*255),Math.round(b*255)];
+}
+function relativeLuminance([r,g,b]){
+  const [rs,gs,bs]=[r,g,b].map(c=>{c/=255;return c<=.03928?c/12.92:Math.pow((c+.055)/1.055,2.4);});
+  return .2126*rs+.7152*gs+.0722*bs;
+}
+function contrastRatio(c1,c2){
+  const l1=relativeLuminance(c1),l2=relativeLuminance(c2);
+  const lighter=Math.max(l1,l2),darker=Math.min(l1,l2);
+  return (lighter+.05)/(darker+.05);
+}
+
+/* ===== ГЕНЕРАЦИЯ ПАЛИТР ===== */
+function generatePalette(baseHex,harmony){
+  const rgb=hexToRgb(baseHex);
+  const [h,s,l]=rgbToHsl(...rgb);
+  let hues=[h],sats=[s],lights=[l];
+  
+  if(harmony==='monochromatic'){
+    hues=[h,h,h,h,h];
+    sats=[s,s,s,s,s];
+    lights=[95,75,50,30,15];
+  }else if(harmony==='analogous'){
+    hues=[(h-30+360)%360,(h-15+360)%360,h,(h+15)%360,(h+30)%360];
+    sats=[s,s,s,s,s];lights=[l,l,l,l,l];
+  }else if(harmony==='complementary'){
+    hues=[h,h,h,(h+180)%360,(h+180)%360];
+    sats=[s,s*.7,s*.5,s,s*.7];lights=[90,65,45,45,20];
+  }else if(harmony==='triadic'){
+    hues=[h,(h+120)%360,(h+240)%360,h,(h+120)%360];
+    sats=[s,s,s,s*.8,s*.8];lights=[90,50,50,30,20];
+  }else if(harmony==='tetradic'){
+    hues=[h,(h+90)%360,(h+180)%360,(h+270)%360,h];
+    sats=[s,s*.8,s,s*.8,s];lights=[90,55,50,55,15];
+  }else if(harmony==='split'){
+    hues=[h,(h+150)%360,(h+210)%360,h,h];
+    sats=[s,s,s,s*.7,s*.7];lights=[90,55,55,30,15];
+  }else if(harmony==='random'){
+    hues=Array.from({length:5},()=>Math.random()*360);
+    sats=Array.from({length:5},()=>50+Math.random()*50);
+    lights=Array.from({length:5},()=>20+Math.random()*70);
+  }
+  
+  return hues.map((hh,i)=>{
+    const [r,g,b]=hslToRgb(hh,sats[i],lights[i]);
+    return {hex:rgbToHex(r,g,b),rgb:[r,g,b],hsl:[Math.round(hh),Math.round(sats[i]),Math.round(lights[i])]};
+  });
+}
+
+/* ===== РЕНДЕР ===== */
+let currentPalette=[];
+let currentHarmony='monochromatic';
+
+function renderPalette(){
+  const base=document.getElementById('baseColor').value;
+  currentPalette=generatePalette(base,currentHarmony);
+  const grid=document.getElementById('paletteGrid');
+  grid.innerHTML=currentPalette.map((c,i)=>`
+    <div class="color-card" data-idx="${i}">
+      <div class="color-swatch" style="background:${c.hex}">
+        <div class="copy-hint">Клик — скопировать</div>
+      </div>
+      <div class="color-info">
+        <div class="color-hex">${c.hex}</div>
+        <div class="color-rgb">rgb(${c.rgb.join(', ')})</div>
+      </div>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.color-card').forEach(card=>{
+    card.onclick=()=>{
+      const c=currentPalette[+card.dataset.idx];
+      navigator.clipboard.writeText(c.hex);
+      toast('Скопировано: '+c.hex);
+    };
+  });
+  updateExport();
+  updatePreview();
+}
+
+function updateExport(){
+  const names=['--color-1','--color-2','--color-3','--color-4','--color-5'];
+  const css=':root {\n'+currentPalette.map((c,i)=>`  ${names[i]}: ${c.hex};`).join('\n')+'\n}';
+  document.getElementById('exportArea').value=css;
+}
+
+function updatePreview(){
+  const accent=currentPalette[2]?.hex||'#ff1744';
+  document.documentElement.style.setProperty('--accent',accent);
+}
+
+/* ===== КОНТРАСТ ===== */
+function updateContrast(){
+  const fg=hexToRgb(document.getElementById('fgColor').value);
+  const bg=hexToRgb(document.getElementById('bgColor').value);
+  const ratio=contrastRatio(fg,bg);
+  document.getElementById('ratioDisplay').textContent=ratio.toFixed(2)+':1';
+  
+  const aa=ratio>=4.5,aaLarge=ratio>=3,aaa=ratio>=7,aaaLarge=ratio>=4.5;
+  document.getElementById('contrastBadges').innerHTML=`
+    <span class="badge ${aa?'pass':'fail'}">AA ${aa?'✓':'✗'} 4.5:1</span>
+    <span class="badge ${aaLarge?'pass':'fail'}">AA Large ${aaLarge?'✓':'✗'} 3:1</span>
+    <span class="badge ${aaa?'pass':'fail'}">AAA ${aaa?'✓':'✗'} 7:1</span>
+    <span class="badge ${aaaLarge?'pass':'fail'}">AAA Large ${aaaLarge?'✓':'✗'} 4.5:1</span>
+  `;
+  
+  const preview=document.getElementById('contrastPreview');
+  preview.style.background=document.getElementById('bgColor').value;
+  preview.style.color=document.getElementById('fgColor').value;
+}
+
+/* ===== СОХРАНЁННЫЕ ПАЛИТРЫ ===== */
+function loadSaved(){
+  try{return JSON.parse(localStorage.getItem('paletteLabSaved')||'[]');}catch(e){return [];}
+}
+function savePalette(){
+  const name=document.getElementById('paletteName').value.trim()||'Палитра '+new Date().toLocaleDateString('ru-RU');
+  const saved=loadSaved();
+  saved.unshift({name,colors:currentPalette.map(c=>c.hex),date:Date.now()});
+  localStorage.setItem('paletteLabSaved',JSON.stringify(saved));
+  document.getElementById('paletteName').value='';
+  toast('Палитра сохранена');
+  renderSaved();
+}
+function renderSaved(){
+  const saved=loadSaved();
+  const list=document.getElementById('savedList');
+  if(saved.length===0){list.innerHTML='<div style="color:var(--muted);font-size:.85rem;grid-column:1/-1">Пока нет сохранённых палитр</div>';return;}
+  list.innerHTML=saved.map((p,i)=>`
+    <div class="saved-item" data-idx="${i}">
+      <div class="saved-colors">${p.colors.map(c=>`<div style="background:${c}"></div>`).join('')}</div>
+      <div class="saved-name"><span>${p.name}</span><button class="saved-del" data-del="${i}">✕</button></div>
+    </div>
+  `).join('');
+  list.querySelectorAll('.saved-item').forEach(item=>{
+    item.onclick=e=>{
+      if(e.target.classList.contains('saved-del'))return;
+      const p=saved[+item.dataset.idx];
+      document.getElementById('baseColor').value=p.colors[2]||p.colors[0];
+      document.getElementById('hexInput').value=p.colors[2]||p.colors[0];
+      currentHarmony='monochromatic';
+      document.querySelectorAll('.harmony-btn').forEach(b=>b.classList.remove('on'));
+      document.querySelector('[data-h="monochromatic"]').classList.add('on');
+      renderPalette();
+      toast('Палитра загружена');
+    };
+  });
+  list.querySelectorAll('.saved-del').forEach(btn=>{
+    btn.onclick=e=>{
+      e.stopPropagation();
+      const saved=loadSaved();
+      saved.splice(+btn.dataset.del,1);
+      localStorage.setItem('paletteLabSaved',JSON.stringify(saved));
+      renderSaved();
+    };
+  });
+}
+
+/* ===== TOAST ===== */
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2000);
+}
+
+/* ===== СОБЫТИЯ ===== */
+document.getElementById('baseColor').oninput=e=>{
+  document.getElementById('hexInput').value=e.target.value.toUpperCase();
+  renderPalette();
+};
+document.getElementById('hexInput').onchange=e=>{
+  let v=e.target.value.trim();
+  if(!v.startsWith('#'))v='#'+v;
+  if(/^#[0-9A-Fa-f]{6}$/.test(v)){
+    document.getElementById('baseColor').value=v;
+    renderPalette();
+  }
+};
+document.getElementById('harmonyRow').onclick=e=>{
+  if(e.target.classList.contains('harmony-btn')){
+    document.querySelectorAll('.harmony-btn').forEach(b=>b.classList.remove('on'));
+    e.target.classList.add('on');
+    currentHarmony=e.target.dataset.h;
+    renderPalette();
+  }
+};
+document.getElementById('fgColor').oninput=e=>{document.getElementById('fgHex').value=e.target.value.toUpperCase();updateContrast();};
+document.getElementById('bgColor').oninput=e=>{document.getElementById('bgHex').value=e.target.value.toUpperCase();updateContrast();};
+document.getElementById('fgHex').onchange=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9A-Fa-f]{6}$/.test(v)){document.getElementById('fgColor').value=v;updateContrast();}};
+document.getElementById('bgHex').onchange=e=>{let v=e.target.value.trim();if(!v.startsWith('#'))v='#'+v;if(/^#[0-9A-Fa-f]{6}$/.test(v)){document.getElementById('bgColor').value=v;updateContrast();}};
+document.getElementById('saveBtn').onclick=savePalette;
+document.getElementById('copyCssBtn').onclick=()=>{navigator.clipboard.writeText(document.getElementById('exportArea').value);toast('CSS скопирован');};
+document.getElementById('applyThemeBtn').onclick=()=>{
+  if(currentPalette.length<5)return toast('Сначала создай палитру');
+  const root=document.documentElement;
+  root.style.setProperty('--accent',currentPalette[2].hex);
+  root.style.setProperty('--bg',currentPalette[0].hex);
+  root.style.setProperty('--text',currentPalette[4].hex);
+  toast('Тема применена (только для этой сессии)');
+};
+
+/* ===== СТАРТ ===== */
+renderPalette();
+updateContrast();
+renderSaved();
+</script>
+</body>
+</html>
