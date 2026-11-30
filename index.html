@@ -4,6 +4,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Palette Lab · Kizamia</title>
+
+<!-- === KIZAMIA ECONOMY: стили виджета и тостов === -->
+<link rel="stylesheet" href="https://zloba010.github.io/KizamiaEconomy/economy-ui.css">
+<style>
+  /* Адаптация виджета баланса под тему Palette Lab */
+  body[data-theme="dark"] .ke-balance {
+    background: rgba(38, 26, 18, 0.92) !important;
+    color: #e6d5c3 !important;
+    border-color: rgba(230, 213, 195, 0.25) !important;
+  }
+  body[data-theme="glass"] .ke-balance {
+    background: rgba(255, 255, 255, 0.55) !important;
+    color: #2d3748 !important;
+    border-color: rgba(255, 255, 255, 0.9) !important;
+  }
+</style>
+<!-- === /KIZAMIA ECONOMY === -->
+
 <style>
 :root{
   --bg:#f4ebd9;--text:#3e2723;--accent:#ff1744;--panel:rgba(244,235,217,.95);
@@ -216,6 +234,18 @@ body[data-theme="glass"]{background:radial-gradient(circle at 20% 30%,#fff 0%,tr
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- === KIZAMIA ECONOMY: ядро + UI + трекер активности === -->
+<script src="https://zloba010.github.io/KizamiaEconomy/economy.js"></script>
+<script src="https://zloba010.github.io/KizamiaEconomy/economy-ui.js"></script>
+<script>
+  window.KIZAMIA_ACTIVITY_CONFIG = {
+    rewardKey: 'palette',
+    coinsPerMinute: 2
+  };
+</script>
+<script src="https://zloba010.github.io/KizamiaEconomy/economy-activity.js"></script>
+<!-- === /KIZAMIA ECONOMY === -->
 
 <script>
 /* ===== ТЕМЫ ===== */
