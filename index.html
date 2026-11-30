@@ -235,8 +235,11 @@ body[data-theme="glass"]{background:radial-gradient(circle at 20% 30%,#fff 0%,tr
 
 <div class="toast" id="toast"></div>
 
-<!-- === KIZAMIA ECONOMY: ядро + UI + трекер активности === -->
+<!-- === KIZAMIA ECONOMY === -->
 <script src="https://zloba010.github.io/KizamiaEconomy/economy.js"></script>
+<script>
+  window.KIZAMIA_ECONOMY_UI = { mode: 'off', silent: true };
+</script>
 <script src="https://zloba010.github.io/KizamiaEconomy/economy-ui.js"></script>
 <script>
   window.KIZAMIA_ACTIVITY_CONFIG = {
